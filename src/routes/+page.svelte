@@ -1,125 +1,159 @@
 <script>
 	import Hero from '$lib/components/sections/Hero.svelte';
-	import { Button, Card, Badge, SectionHeader, ProjectCard } from '$lib/components/ui';
-	import { projects } from '$lib/data';
-	import { ArrowRight, Code2, Palette, Rocket, Users } from 'lucide-svelte';
-	import { onMount } from 'svelte';
-	import { fly, fade } from 'svelte/transition';
+	import Metrics from '$lib/components/sections/Metrics.svelte';
+	import Principles from '$lib/components/sections/Principles.svelte';
+	import Roadmap from '$lib/components/sections/Roadmap.svelte';
+	import Recognition from '$lib/components/sections/Recognition.svelte';
+	import Writing from '$lib/components/sections/Writing.svelte';
+	import ContactCTA from '$lib/components/sections/ContactCTA.svelte';
+	import { SectionHead, WorkCard } from '$lib/components/ui';
+	import { projects, posts, stack } from '$lib/data';
 
-	let mounted = false;
-
-	const highlights = [
-		{
-			icon: Code2,
-			title: 'Clean Code',
-			description: 'Writing maintainable, scalable code that stands the test of time.'
-		},
-		{
-			icon: Palette,
-			title: 'Modern Design',
-			description: 'Creating beautiful interfaces with attention to every detail.'
-		},
-		{
-			icon: Rocket,
-			title: 'Performance',
-			description: 'Building fast, optimized applications that users love.'
-		},
-		{
-			icon: Users,
-			title: 'Collaboration',
-			description: 'Working effectively with teams to deliver great products.'
-		}
-	];
-
-	const featuredProjects = projects.filter((p) => p.featured).slice(0, 3);
-
-	onMount(() => {
-		mounted = true;
-	});
+	const flagship = projects.find((p) => p.flagship);
+	const featured = projects.filter((p) => p.featured && !p.flagship).slice(0, 3);
+	const marquee = stack.flatMap((group) => group.items);
 </script>
 
 <svelte:head>
-	<title>Harshil HK - Cloud Development Engineer</title>
-	<meta name="description" content="Personal portfolio of Harshil HK - Cloud Development Engineer, AI & Product Builder" />
+	<title>Harshil HK — Software Engineer</title>
+	<meta
+		name="description"
+		content="Harshil HK is a software engineer in Bengaluru who takes AI-powered products from zero to production. Builder of Flasqo. Gold Medalist, IndiaSkills 2024."
+	/>
 </svelte:head>
 
-<!-- Hero Section -->
 <Hero />
 
-<!-- What I Do Section -->
-<section class="page-padding bg-surface/30">
-	<div class="section-container">
-		<SectionHeader title="What I Do" subtitle="// capabilities" />
-
-		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-			{#if mounted}
-				{#each highlights as { icon: Icon, title, description }, i}
-					<div in:fly={{ y: 30, duration: 500, delay: 200 + i * 100 }}>
-						<Card>
-							<div class="text-accent mb-4">
-								<Icon size={32} />
-							</div>
-							<h3 class="text-lg font-semibold text-text-primary mb-2">{title}</h3>
-							<p class="text-text-secondary text-sm">{description}</p>
-						</Card>
-					</div>
+<!-- Stack marquee -->
+<div class="marquee" aria-hidden="true">
+	<div class="track">
+		{#each [0, 1] as _}
+			<ul>
+				{#each marquee as item}
+					<li>{item}</li>
 				{/each}
+			</ul>
+		{/each}
+	</div>
+</div>
+
+<Metrics />
+
+<section class="section">
+	<div class="shell">
+		<SectionHead index="01" label="Selected work" href="/projects" cta="All projects">
+			Products built to be <em class="accent">used.</em>
+		</SectionHead>
+
+		<div class="work">
+			{#if flagship}
+				<div class="wide"><WorkCard project={flagship} index={1} /></div>
 			{/if}
+			{#each featured as project, i}
+				<WorkCard {project} index={i + 2} delay={i * 110} />
+			{/each}
 		</div>
 	</div>
 </section>
 
-<!-- Featured Projects Section -->
-<section class="page-padding">
-	<div class="section-container">
-		<SectionHeader title="Featured Projects" subtitle="// selected work" />
-
-		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-			{#if mounted}
-				{#each featuredProjects as project, i}
-					<div in:fly={{ y: 30, duration: 500, delay: 200 + i * 100 }}>
-						<ProjectCard {project} />
-					</div>
-				{/each}
-			{/if}
-		</div>
-
-		<div class="text-center">
-			<Button href="/projects" variant="secondary" icon>
-				View All Projects
-			</Button>
-		</div>
+<section class="section">
+	<div class="shell">
+		<SectionHead index="02" label="Approach" href="/about" cta="More about me">
+			How I <em class="accent">build.</em>
+		</SectionHead>
+		<Principles />
 	</div>
 </section>
 
-<!-- CTA Section -->
-<section class="page-padding bg-surface/30 relative overflow-hidden">
-	<!-- Background accent -->
-	<div class="absolute inset-0 opacity-30">
-		<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-accent/20 rounded-full blur-3xl"></div>
-	</div>
-
-	<div class="section-container relative z-10">
-		<div class="max-w-2xl mx-auto text-center">
-			{#if mounted}
-				<h2
-					class="text-3xl md:text-4xl font-bold text-text-primary mb-4"
-					in:fly={{ y: 20, duration: 500, delay: 200 }}
-				>
-					Let's Build Something <span class="gradient-text">Amazing</span>
-				</h2>
-				<p
-					class="text-text-secondary mb-8"
-					in:fly={{ y: 20, duration: 500, delay: 300 }}
-				>
-					Have a project in mind? I'd love to hear about it. Let's discuss how we can work together.
-				</p>
-				<div in:fly={{ y: 20, duration: 500, delay: 400 }}>
-					<Button href="/contact" variant="primary" size="lg" icon>
-						Get In Touch
-					</Button>
-				</div>
-			{/if}
-		</div>
+<section class="section">
+	<div class="shell">
+		<SectionHead index="03" label="Journey" href="/experience" cta="Full experience">
+			The road so <em class="accent">far.</em>
+		</SectionHead>
+		<Roadmap />
 	</div>
 </section>
+
+<section class="section">
+	<div class="shell">
+		<SectionHead index="04" label="Recognition">
+			Tested under <em class="accent">pressure.</em>
+		</SectionHead>
+		<Recognition />
+	</div>
+</section>
+
+<section class="section">
+	<div class="shell">
+		<SectionHead index="05" label="Writing" href="/blog" cta="All writing">
+			Notes from the <em class="accent">build.</em>
+		</SectionHead>
+		<Writing posts={posts.slice(0, 3)} />
+	</div>
+</section>
+
+<ContactCTA />
+
+<style>
+	.work {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+		gap: 1rem;
+	}
+
+	.wide {
+		grid-column: 1 / -1;
+	}
+
+	.marquee {
+		overflow: hidden;
+		padding-block: 1.1rem;
+		border-block: 1px solid var(--line);
+		background: rgba(9, 9, 11, 0.55);
+		backdrop-filter: blur(6px);
+		mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+		-webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+	}
+
+	.track {
+		display: flex;
+		width: max-content;
+		animation: slide 48s linear infinite;
+	}
+
+	.marquee:hover .track {
+		animation-play-state: paused;
+	}
+
+	.track ul {
+		display: flex;
+		flex: none;
+	}
+
+	.track li {
+		display: flex;
+		align-items: center;
+		font-family: 'Geist Mono', ui-monospace, monospace;
+		font-size: 0.8rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--muted);
+		white-space: nowrap;
+	}
+
+	.track li::after {
+		content: '';
+		width: 4px;
+		height: 4px;
+		margin-inline: 1.75rem;
+		border-radius: 50%;
+		background: var(--ember);
+		opacity: 0.7;
+	}
+
+	@keyframes slide {
+		to {
+			transform: translateX(-50%);
+		}
+	}
+</style>

@@ -1,100 +1,154 @@
 <script>
-	import { onMount } from 'svelte';
-	import { fly, fade } from 'svelte/transition';
-	import { SectionHeader, ProjectCard, Badge } from '$lib/components/ui';
+	import { ArrowUpRight } from 'lucide-svelte';
+	import ContactCTA from '$lib/components/sections/ContactCTA.svelte';
+	import { PageHead, SectionHead, WorkCard } from '$lib/components/ui';
 	import { projects, projectCategories } from '$lib/data';
+	import { reveal } from '$lib/utils';
 
-	let mounted = false;
-	let selectedCategory = 'All';
-	let filteredProjects = projects;
+	let selected = 'All';
 
-	$: {
-		if (selectedCategory === 'All') {
-			filteredProjects = projects;
-		} else {
-			filteredProjects = projects.filter((p) => p.category === selectedCategory);
-		}
-	}
-
-	function selectCategory(category) {
-		selectedCategory = category;
-	}
-
-	onMount(() => {
-		mounted = true;
-	});
+	$: filtered = selected === 'All' ? projects : projects.filter((p) => p.category === selected);
+	const countFor = (category) =>
+		category === 'All' ? projects.length : projects.filter((p) => p.category === category).length;
 </script>
 
 <svelte:head>
-	<title>Projects - HK Portfolio</title>
-	<meta name="description" content="Explore projects built by HK - Full Stack Developer" />
+	<title>Projects — Harshil HK</title>
+	<meta
+		name="description"
+		content="Projects by Harshil HK — Flasqo, Evolune OS, SpendVeto, VocalFace and other AI products, backend systems and developer tools."
+	/>
 </svelte:head>
 
-<section class="page-padding">
-	<div class="section-container">
-		<SectionHeader title="Projects" subtitle="// my work" />
+<div class="page">
+	<div class="shell">
+		<PageHead
+			label="Projects"
+			lead="AI products, backend systems and developer tools — each one taken past the demo and into real use."
+		>
+			Products built to be <em class="accent">used.</em>
+		</PageHead>
 
-		<!-- Category Filter -->
-		{#if mounted}
-			<div
-				class="flex flex-wrap justify-center gap-3 mb-12"
-				in:fly={{ y: 20, duration: 500, delay: 200 }}
-			>
-				{#each projectCategories as category}
-					<button
-						class="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200
-							{selectedCategory === category
-								? 'bg-accent text-white shadow-glow'
-								: 'bg-surface border border-border text-text-secondary hover:border-accent hover:text-accent'}"
-						on:click={() => selectCategory(category)}
-					>
-						{category}
-					</button>
-				{/each}
-			</div>
-		{/if}
-
-		<!-- Projects Grid -->
-		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-			{#if mounted}
-				{#each filteredProjects as project, i (project.id)}
-					<div
-						in:fly={{ y: 30, duration: 400, delay: 100 + (i % 6) * 50 }}
-						out:fade={{ duration: 200 }}
-					>
-						<ProjectCard {project} />
-					</div>
-				{/each}
-			{/if}
+		<div class="filters" role="group" aria-label="Filter projects by category" use:reveal>
+			{#each projectCategories as category}
+				<button
+					type="button"
+					class:active={selected === category}
+					aria-pressed={selected === category}
+					on:click={() => (selected = category)}
+				>
+					{category} <span>{countFor(category)}</span>
+				</button>
+			{/each}
 		</div>
 
-		<!-- Empty State -->
-		{#if filteredProjects.length === 0}
-			<div class="text-center py-16">
-				<p class="text-text-secondary text-lg">No projects found in this category.</p>
-			</div>
-		{/if}
-
-		<!-- LeetCode Stats -->
-		{#if mounted}
-			<div
-				class="mt-16"
-				in:fly={{ y: 30, duration: 500, delay: 400 }}
-			>
-				<h3 class="text-xl font-semibold text-text-primary mb-6 text-center">LeetCode Stats</h3>
-				<a
-					href="https://leetcode.com/u/HHK363_05/"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="flex justify-center hover:scale-105 transition-transform duration-300"
-				>
-					<img
-						src="https://leetcard.jacoblin.cool/HHK363_05?theme=dark&font=Nunito&ext=heatmap"
-						alt="LeetCode Stats"
-						class="rounded-xl shadow-lg max-w-full"
-					/>
-				</a>
-			</div>
-		{/if}
+		<div class="grid">
+			{#each filtered as project, i (project.slug)}
+				<div class:wide={project.flagship}>
+					<WorkCard {project} index={i + 1} delay={Math.min(i, 3) * 80} />
+				</div>
+			{/each}
+		</div>
 	</div>
-</section>
+
+	<section class="section">
+		<div class="shell">
+			<SectionHead index="+" label="Practice">
+				Problem solving, <em class="accent">daily.</em>
+			</SectionHead>
+
+			<a
+				class="leetcode card"
+				href="https://leetcode.com/u/HHK363_05/"
+				target="_blank"
+				rel="noopener noreferrer"
+				use:reveal
+			>
+				<img
+					src="https://leetcard.jacoblin.cool/HHK363_05?theme=dark&font=Nunito&ext=heatmap"
+					alt="LeetCode statistics and activity heatmap for HHK363_05"
+					loading="lazy"
+				/>
+				<span class="link">View LeetCode profile <ArrowUpRight size={16} /></span>
+			</a>
+		</div>
+	</section>
+</div>
+
+<ContactCTA />
+
+<style>
+	.page {
+		padding-bottom: 0;
+	}
+
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-bottom: 2rem;
+	}
+
+	.filters button {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+		height: 2.5rem;
+		padding: 0 1.1rem;
+		border: 1px solid var(--line-strong);
+		border-radius: 999px;
+		font-size: 0.9rem;
+		color: var(--muted);
+		background: rgba(17, 17, 19, 0.5);
+		transition:
+			color 0.3s,
+			background-color 0.3s,
+			border-color 0.3s;
+	}
+
+	.filters button span {
+		font-family: 'Geist Mono', ui-monospace, monospace;
+		font-size: 0.72rem;
+		opacity: 0.6;
+	}
+
+	.filters button:hover {
+		color: var(--fg);
+		border-color: var(--fg);
+	}
+
+	.filters button.active {
+		color: #0b0b0c;
+		background: var(--fg);
+		border-color: var(--fg);
+	}
+
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	.wide {
+		grid-column: 1 / -1;
+	}
+
+	.leetcode {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1.5rem;
+		padding: clamp(1.25rem, 3vw, 2.5rem);
+	}
+
+	.leetcode img {
+		max-width: 100%;
+		border-radius: 12px;
+	}
+
+	@media (max-width: 860px) {
+		.grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

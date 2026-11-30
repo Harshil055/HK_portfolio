@@ -1,164 +1,235 @@
 <script>
-	import { onMount } from 'svelte';
-	import { fade, fly } from 'svelte/transition';
-	import { Github, Linkedin, Twitter, Mail, ArrowDown, Download, BookOpen } from 'lucide-svelte';
-	import Button from '$lib/components/ui/Button.svelte';
+	import { ArrowDown, ArrowUpRight, Download } from 'lucide-svelte';
+	import { profile } from '$lib/data';
+	import { SocialIcon } from '$lib/components/ui';
 
-	const roles = ['Cloud Development Engineer', 'Backend Engineer', 'AI & Product Builder', 'Open Source Enthusiast'];
-	let currentRole = 0;
-	let displayedText = '';
-	let isDeleting = false;
-	let mounted = false;
-
-	const socialLinks = [
-		{ icon: Github, href: 'https://github.com/harshilhk', label: 'GitHub' },
-		{ icon: Linkedin, href: 'https://www.linkedin.com/in/harshil-hk-36b93b25b/', label: 'LinkedIn' },
-		{ icon: BookOpen, href: 'https://harshilhk.hashnode.dev/', label: 'Blog' },
-		{ icon: Mail, href: 'mailto:harshilhk@example.com', label: 'Email' }
+	const facts = [
+		{ label: 'Now', value: `${profile.now.title}, ${profile.now.company}` },
+		{ label: 'Building', value: 'Flasqo, Evolune OS, SpendVeto, VocalFace' },
+		{ label: 'Recognised', value: 'Gold Medal, IndiaSkills 2024' }
 	];
-
-	onMount(() => {
-		mounted = true;
-		typeWriter();
-	});
-
-	function typeWriter() {
-		const currentText = roles[currentRole];
-		const speed = isDeleting ? 30 : 80;
-
-		if (!isDeleting && displayedText === currentText) {
-			setTimeout(() => {
-				isDeleting = true;
-				typeWriter();
-			}, 2000);
-			return;
-		}
-
-		if (isDeleting && displayedText === '') {
-			isDeleting = false;
-			currentRole = (currentRole + 1) % roles.length;
-			setTimeout(typeWriter, 500);
-			return;
-		}
-
-		if (isDeleting) {
-			displayedText = currentText.substring(0, displayedText.length - 1);
-		} else {
-			displayedText = currentText.substring(0, displayedText.length + 1);
-		}
-
-		setTimeout(typeWriter, speed);
-	}
-
-	function scrollToContent() {
-		window.scrollTo({ top: window.innerHeight, behavior: 'smooth' });
-	}
 </script>
 
-<section class="relative min-h-screen flex items-center justify-center overflow-hidden">
-	<!-- Background -->
-	<div class="absolute inset-0 bg-background">
-		<!-- Grid pattern -->
-		<div class="absolute inset-0 grid-pattern opacity-50"></div>
+<section class="hero">
+	<div class="shell inner">
+		<p class="eyebrow intro" style="--i: 0">
+			<span class="dot"></span>{profile.name} · {profile.role} · {profile.location}
+		</p>
 
-		<!-- Gradient orbs -->
-		<div class="gradient-orb gradient-orb-1"></div>
-		<div class="gradient-orb gradient-orb-2"></div>
+		<h1>
+			<span class="line"><span style="--i: 1">I take products</span></span>
+			<span class="line"><span style="--i: 2">from zero to</span></span>
+			<span class="line"><span style="--i: 3"><em class="accent">production.</em></span></span>
+		</h1>
 
-		<!-- Floating particles -->
-		{#each Array(20) as _, i}
-			<div
-				class="particle"
-				style="
-					left: {Math.random() * 100}%;
-					top: {Math.random() * 100}%;
-					animation-delay: {Math.random() * 6}s;
-					animation-duration: {4 + Math.random() * 4}s;
-				"
-			></div>
-		{/each}
-	</div>
+		<p class="lead intro" style="--i: 5">
+			I design, build and run AI-powered software end to end. Four products shipped, 9,000+ automated
+			tests run on Flasqo, and a state gold medal at IndiaSkills 2024.
+		</p>
 
-	<!-- Content -->
-	<div class="relative z-10 section-container text-center">
-		{#if mounted}
-			<!-- Greeting -->
-			<p
-				class="text-accent font-mono text-sm md:text-base mb-4"
-				in:fly={{ y: 20, duration: 600, delay: 200 }}
-			>
-				Hello, I'm
-			</p>
-
-			<!-- Name -->
-			<h1
-				class="text-5xl md:text-7xl lg:text-8xl font-bold mb-6"
-				in:fly={{ y: 20, duration: 600, delay: 400 }}
-			>
-				<span class="gradient-text">Harshil HK</span>
-			</h1>
-
-			<!-- Role with typewriter -->
-			<div
-				class="h-12 md:h-14 flex items-center justify-center mb-8"
-				in:fly={{ y: 20, duration: 600, delay: 600 }}
-			>
-				<p class="text-xl md:text-2xl lg:text-3xl text-text-secondary">
-					<span class="text-text-primary">{displayedText}</span>
-					<span class="inline-block w-0.5 h-6 md:h-8 bg-accent ml-1 animate-blink"></span>
-				</p>
-			</div>
-
-			<!-- Description -->
-			<p
-				class="text-text-secondary max-w-2xl mx-auto mb-10 text-base md:text-lg"
-				in:fly={{ y: 20, duration: 600, delay: 800 }}
-			>
-				Building scalable systems & AI products. Gold Medalist @ IndiaSkills 2024.
-				Passionate about clean architecture, real-time data pipelines, and open-source innovation.
-			</p>
-
-			<!-- CTA Buttons -->
-			<div
-				class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
-				in:fly={{ y: 20, duration: 600, delay: 1000 }}
-			>
-				<Button href="/projects" variant="primary" size="lg">
-					View My Work
-				</Button>
-				<Button href="/Harshil_HK_CV.pdf" download="Harshil_HK_CV.pdf" variant="secondary" size="lg">
-					<Download size={18} />
-					Download CV
-				</Button>
-			</div>
-
-			<!-- Social Links -->
-			<div
-				class="flex items-center justify-center gap-6"
-				in:fly={{ y: 20, duration: 600, delay: 1200 }}
-			>
-				{#each socialLinks as { icon: Icon, href, label }, i}
-					<a
-						{href}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="p-3 text-text-secondary hover:text-accent transition-all duration-300 hover:scale-110 hover:-translate-y-1"
-						aria-label={label}
-						style="animation-delay: {1400 + i * 100}ms"
-					>
-						<Icon size={24} />
+		<div class="actions intro" style="--i: 6">
+			<a class="btn btn-primary" href="/projects">See the work <ArrowUpRight size={17} /></a>
+			<a class="btn btn-ghost" href={profile.cv} download="Harshil_HK_CV.pdf">
+				<Download size={16} /> Download CV
+			</a>
+			<div class="socials">
+				{#each profile.socials as social}
+					<a href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.label}>
+						<SocialIcon id={social.id} size={19} />
 					</a>
 				{/each}
 			</div>
-		{/if}
+		</div>
 	</div>
 
-	<!-- Scroll indicator -->
-	<button
-		class="absolute bottom-8 left-1/2 -translate-x-1/2 text-text-secondary hover:text-accent transition-colors animate-bounce"
-		on:click={scrollToContent}
-		aria-label="Scroll down"
-	>
-		<ArrowDown size={28} />
-	</button>
+	<div class="shell">
+		<dl class="facts intro" style="--i: 8">
+			{#each facts as fact}
+				<div>
+					<dt class="eyebrow">{fact.label}</dt>
+					<dd>{fact.value}</dd>
+				</div>
+			{/each}
+			<a class="scroll" href="#proof" aria-label="Scroll to content"><ArrowDown size={18} /></a>
+		</dl>
+	</div>
 </section>
+
+<style>
+	.hero {
+		position: relative;
+		min-height: 100vh;
+		min-height: 100svh;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		padding-top: clamp(7rem, 16vh, 10rem);
+		padding-bottom: clamp(1.5rem, 4vh, 2.5rem);
+	}
+
+	.inner {
+		margin-block: auto;
+		padding-bottom: 2rem;
+	}
+
+	.eyebrow.intro {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+	}
+
+	.dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--ember);
+		box-shadow: 0 0 14px 2px rgba(255, 138, 61, 0.7);
+		flex: none;
+	}
+
+	h1 {
+		font-size: clamp(2.9rem, 8.4vw, 7.25rem);
+		line-height: 0.94;
+		letter-spacing: -0.045em;
+		font-weight: 500;
+		perspective: 900px;
+	}
+
+	.line {
+		display: block;
+		overflow: hidden;
+		padding-bottom: 0.14em;
+		margin-bottom: -0.14em;
+	}
+
+	/* Each line swings up out of its own mask */
+	.line > span {
+		display: block;
+		transform-origin: 0 100%;
+		transform: translateY(112%) rotateX(-55deg);
+		animation: rise 1.25s var(--ease) forwards;
+		animation-delay: calc(var(--i) * 95ms + 120ms);
+	}
+
+	@keyframes rise {
+		to {
+			transform: none;
+		}
+	}
+
+	.intro {
+		opacity: 0;
+		transform: translateY(18px);
+		animation: appear 1.1s var(--ease) forwards;
+		animation-delay: calc(var(--i) * 95ms + 120ms);
+	}
+
+	@keyframes appear {
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	.lead {
+		margin-top: clamp(1.5rem, 3vw, 2.25rem);
+		max-width: 33rem;
+		font-size: clamp(1.05rem, 1.45vw, 1.22rem);
+		line-height: 1.55;
+		color: var(--muted);
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.8rem;
+		margin-top: clamp(1.75rem, 3.5vw, 2.5rem);
+	}
+
+	.socials {
+		display: flex;
+		gap: 0.25rem;
+		margin-left: 0.5rem;
+	}
+
+	.socials a {
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		border-radius: 50%;
+		color: var(--muted);
+		transition:
+			color 0.3s,
+			transform 0.4s var(--ease);
+	}
+
+	.socials a:hover {
+		color: var(--gold);
+		transform: translateY(-3px);
+	}
+
+	.facts {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+		align-items: end;
+		gap: 1.5rem 2.5rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--line);
+	}
+
+	.facts dt {
+		margin-bottom: 0.5rem;
+	}
+
+	.facts dd {
+		font-size: 0.97rem;
+		line-height: 1.4;
+	}
+
+	.scroll {
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		height: 2.75rem;
+		border: 1px solid var(--line-strong);
+		border-radius: 50%;
+		color: var(--muted);
+		transition:
+			color 0.3s,
+			border-color 0.3s;
+	}
+
+	.scroll:hover {
+		color: var(--fg);
+		border-color: var(--fg);
+	}
+
+	.scroll :global(svg) {
+		animation: nudge 2.4s ease-in-out infinite;
+	}
+
+	@keyframes nudge {
+		50% {
+			transform: translateY(4px);
+		}
+	}
+
+	@media (max-width: 720px) {
+		.facts {
+			grid-template-columns: 1fr;
+			gap: 1rem;
+		}
+
+		.scroll {
+			display: none;
+		}
+
+		.socials {
+			margin-left: 0;
+			width: 100%;
+		}
+	}
+</style>

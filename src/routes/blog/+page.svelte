@@ -1,115 +1,160 @@
 <script>
-	import { onMount } from 'svelte';
-	import { fly } from 'svelte/transition';
-	import { SectionHeader, BlogCard } from '$lib/components/ui';
-	import { posts, blogCategories } from '$lib/data';
-	import { Search } from 'lucide-svelte';
+	import { Search, ArrowUpRight } from 'lucide-svelte';
+	import Writing from '$lib/components/sections/Writing.svelte';
+	import { PageHead } from '$lib/components/ui';
+	import { posts, blogCategories, profile } from '$lib/data';
+	import { reveal } from '$lib/utils';
 
-	let mounted = false;
-	let selectedCategory = 'All';
-	let searchQuery = '';
-	let filteredPosts = posts;
+	let selected = 'All';
+	let query = '';
 
-	$: {
-		filteredPosts = posts.filter((post) => {
-			const matchesCategory = selectedCategory === 'All' || post.category === selectedCategory;
-			const matchesSearch = post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-				post.excerpt.toLowerCase().includes(searchQuery.toLowerCase());
-			return matchesCategory && matchesSearch;
-		});
-	}
+	// Only offer categories that actually have a post.
+	const categories = blogCategories.filter(
+		(category) => category === 'All' || posts.some((post) => post.category === category)
+	);
+	const hashnode = profile.socials.find((social) => social.id === 'blog');
 
-	onMount(() => {
-		mounted = true;
-	});
+	$: needle = query.trim().toLowerCase();
+	$: filtered = posts.filter(
+		(post) =>
+			(selected === 'All' || post.category === selected) &&
+			(!needle ||
+				post.title.toLowerCase().includes(needle) ||
+				post.excerpt.toLowerCase().includes(needle))
+	);
 </script>
 
 <svelte:head>
-	<title>Blog - HK Portfolio</title>
-	<meta name="description" content="Articles and insights about web development, technology, and more" />
+	<title>Blog — Harshil HK</title>
+	<meta
+		name="description"
+		content="Writing by Harshil HK on engineering, databases, fintech and building products."
+	/>
 </svelte:head>
 
-<section class="page-padding">
-	<div class="section-container">
-		<SectionHeader title="Blog" subtitle="// thoughts & tutorials" />
+<div class="page">
+	<div class="shell">
+		<PageHead label="Blog" lead="Short pieces on engineering, databases, payments and student life.">
+			Notes from the <em class="accent">build.</em>
+		</PageHead>
 
-		<!-- Search & Filter -->
-		{#if mounted}
-			<div
-				class="flex flex-col sm:flex-row gap-4 mb-12"
-				in:fly={{ y: 20, duration: 500, delay: 200 }}
-			>
-				<!-- Search -->
-				<div class="relative flex-1 max-w-md">
-					<Search size={18} class="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary" />
-					<input
-						type="text"
-						placeholder="Search articles..."
-						bind:value={searchQuery}
-						class="w-full pl-12 pr-4 py-3 bg-surface border border-border rounded-lg text-text-primary placeholder-text-secondary focus:border-accent focus:outline-none transition-colors"
-					/>
-				</div>
+		<div class="tools" use:reveal>
+			<label class="search">
+				<Search size={16} />
+				<span class="sr-only">Search articles</span>
+				<input type="search" placeholder="Search articles" bind:value={query} />
+			</label>
 
-				<!-- Category Filter -->
-				<div class="flex flex-wrap gap-2">
-					{#each blogCategories as category}
-						<button
-							class="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200
-								{selectedCategory === category
-									? 'bg-accent text-white'
-									: 'bg-surface border border-border text-text-secondary hover:border-accent hover:text-accent'}"
-							on:click={() => selectedCategory = category}
-						>
-							{category}
-						</button>
-					{/each}
-				</div>
-			</div>
-		{/if}
-
-		<!-- Blog Grid -->
-		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-			{#if mounted}
-				{#each filteredPosts as post, i (post.slug)}
-					<div in:fly={{ y: 30, duration: 400, delay: 100 + (i % 6) * 50 }}>
-						<BlogCard {post} />
-					</div>
+			<div class="filters" role="group" aria-label="Filter articles by category">
+				{#each categories as category}
+					<button
+						type="button"
+						class:active={selected === category}
+						aria-pressed={selected === category}
+						on:click={() => (selected = category)}
+					>
+						{category}
+					</button>
 				{/each}
-			{/if}
+			</div>
 		</div>
 
-		<!-- Empty State -->
-		{#if filteredPosts.length === 0}
-			<div class="text-center py-16">
-				<p class="text-text-secondary text-lg mb-2">No articles found.</p>
-				<p class="text-text-secondary text-sm">Try adjusting your search or filter.</p>
-			</div>
+		{#if filtered.length}
+			<Writing posts={filtered} />
+		{:else}
+			<p class="empty">No articles match that. Try a different search or category.</p>
 		{/if}
 
-		<!-- Newsletter CTA -->
-		{#if mounted}
-			<div
-				class="mt-16 glass-card p-8 text-center gradient-border"
-				in:fly={{ y: 30, duration: 500, delay: 400 }}
-			>
-				<h3 class="text-2xl font-semibold text-text-primary mb-2">Stay Updated</h3>
-				<p class="text-text-secondary mb-6 max-w-md mx-auto">
-					Subscribe to get notified when I publish new articles about web development and technology.
-				</p>
-				<form class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
-					<input
-						type="email"
-						placeholder="your@email.com"
-						class="flex-1 px-4 py-3 bg-surface border border-border rounded-lg text-text-primary placeholder-text-secondary focus:border-accent focus:outline-none transition-colors"
-					/>
-					<button
-						type="submit"
-						class="px-6 py-3 bg-accent text-white rounded-lg font-medium hover:bg-accent-glow transition-colors"
-					>
-						Subscribe
-					</button>
-				</form>
-			</div>
+		{#if hashnode}
+			<p class="more" use:reveal>
+				<a class="link" href={hashnode.href} target="_blank" rel="noopener noreferrer">
+					Read everything on Hashnode <ArrowUpRight size={16} />
+				</a>
+			</p>
 		{/if}
 	</div>
-</section>
+</div>
+
+<style>
+	.tools {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 2rem;
+	}
+
+	.search {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		flex: 1 1 16rem;
+		max-width: 24rem;
+		height: 2.75rem;
+		padding: 0 1.1rem;
+		border: 1px solid var(--line-strong);
+		border-radius: 999px;
+		color: var(--muted);
+		background: rgba(17, 17, 19, 0.5);
+		transition: border-color 0.3s;
+	}
+
+	.search:focus-within {
+		border-color: var(--ember);
+	}
+
+	.search input {
+		flex: 1;
+		min-width: 0;
+		background: none;
+		color: var(--fg);
+		font-size: 0.93rem;
+		outline: none;
+	}
+
+	.search input::placeholder {
+		color: var(--faint);
+	}
+
+	.filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.filters button {
+		height: 2.5rem;
+		padding: 0 1.1rem;
+		border: 1px solid var(--line-strong);
+		border-radius: 999px;
+		font-size: 0.9rem;
+		color: var(--muted);
+		background: rgba(17, 17, 19, 0.5);
+		transition:
+			color 0.3s,
+			background-color 0.3s,
+			border-color 0.3s;
+	}
+
+	.filters button:hover {
+		color: var(--fg);
+		border-color: var(--fg);
+	}
+
+	.filters button.active {
+		color: #0b0b0c;
+		background: var(--fg);
+		border-color: var(--fg);
+	}
+
+	.empty {
+		padding-block: 4rem;
+		text-align: center;
+		color: var(--muted);
+	}
+
+	.more {
+		margin-top: 2.5rem;
+	}
+</style>

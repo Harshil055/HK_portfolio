@@ -1,147 +1,182 @@
 <script>
-	import { onMount } from 'svelte';
-	import { fly } from 'svelte/transition';
-	import { SectionHeader, Timeline, Card, Badge } from '$lib/components/ui';
-	import { experiences, achievements, certifications } from '$lib/data';
-	import { GraduationCap, Award, FileText, Trophy, BadgeCheck } from 'lucide-svelte';
-
-	let mounted = false;
-
-	const education = [
-		{
-			degree: 'B.E. / B.Tech',
-			school: 'Dayananda Sagar Academy of Technology and Management',
-			year: '2021 - 2025',
-			description: 'CGPA: 8.5. Focus on software engineering, cloud computing, and AI systems.'
-		}
-	];
-
-	onMount(() => {
-		mounted = true;
-	});
+	import { Download } from 'lucide-svelte';
+	import Journey from '$lib/components/sections/Journey.svelte';
+	import Roadmap from '$lib/components/sections/Roadmap.svelte';
+	import Recognition from '$lib/components/sections/Recognition.svelte';
+	import ContactCTA from '$lib/components/sections/ContactCTA.svelte';
+	import { PageHead, SectionHead } from '$lib/components/ui';
+	import { profile, education, certifications } from '$lib/data';
+	import { reveal } from '$lib/utils';
 </script>
 
 <svelte:head>
-	<title>Experience - Harshil HK</title>
-	<meta name="description" content="Professional experience and career journey of Harshil HK - Cloud Development Engineer" />
+	<title>Experience — Harshil HK</title>
+	<meta
+		name="description"
+		content="Experience of Harshil HK — cloud engineering at Bristlecone, four AI products shipped at EvoluneOS, and a gold medal at IndiaSkills 2024."
+	/>
 </svelte:head>
 
-<section class="page-padding">
-	<div class="section-container">
-		<SectionHeader title="Experience" subtitle="// career journey" />
+<div class="page">
+	<div class="shell">
+		<PageHead
+			label="Experience"
+			lead="Enterprise production systems on one side, products built from a blank repo on the other."
+		>
+			The road so <em class="accent">far.</em>
+		</PageHead>
 
-		<!-- Timeline -->
-		{#if mounted}
-			<div class="mb-20" in:fly={{ y: 30, duration: 600, delay: 200 }}>
-				<Timeline items={experiences} />
-			</div>
-		{/if}
+		<Roadmap />
 
-		<!-- Education & Achievements Grid -->
-		<div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
-			<!-- Education -->
-			{#if mounted}
-				<div in:fly={{ x: -30, duration: 600, delay: 400 }}>
-					<div class="flex items-center gap-3 mb-6">
-						<div class="p-2 bg-accent/10 rounded-lg text-accent">
-							<GraduationCap size={24} />
-						</div>
-						<h3 class="text-2xl font-semibold text-text-primary">Education</h3>
-					</div>
-
-					{#each education as edu}
-						<Card>
-							<h4 class="text-lg font-semibold text-text-primary mb-1">{edu.degree}</h4>
-							<p class="text-accent font-medium mb-2">{edu.school}</p>
-							<p class="text-text-secondary text-sm mb-3">{edu.year}</p>
-							<p class="text-text-secondary">{edu.description}</p>
-						</Card>
-					{/each}
-				</div>
-			{/if}
-
-			<!-- Achievements -->
-			{#if mounted}
-				<div in:fly={{ x: 30, duration: 600, delay: 500 }}>
-					<div class="flex items-center gap-3 mb-6">
-						<div class="p-2 bg-accent/10 rounded-lg text-accent">
-							<Trophy size={24} />
-						</div>
-						<h3 class="text-2xl font-semibold text-text-primary">Achievements</h3>
-					</div>
-
-					<div class="space-y-4">
-						{#each achievements as achievement, i}
-							<Card>
-								<div class="flex items-start justify-between">
-									<div>
-										<h4 class="text-lg font-semibold text-text-primary mb-1">{achievement.title}</h4>
-										<p class="text-text-secondary text-sm">{achievement.description}</p>
-									</div>
-									<Badge variant="accent">{achievement.year}</Badge>
-								</div>
-							</Card>
-						{/each}
-					</div>
-				</div>
-			{/if}
+		<div class="roles">
+			<SectionHead index="01" label="In detail">
+				Where the work <em class="accent">happened.</em>
+			</SectionHead>
+			<Journey detailed />
 		</div>
 
-		<!-- Certifications Section -->
-		{#if mounted}
-			<div class="mb-16" in:fly={{ y: 30, duration: 600, delay: 600 }}>
-				<div class="flex items-center gap-3 mb-8 justify-center">
-					<div class="p-2 bg-accent/10 rounded-lg text-accent">
-						<BadgeCheck size={24} />
-					</div>
-					<h3 class="text-2xl font-semibold text-text-primary">Certifications</h3>
-				</div>
-
-				<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-					{#each certifications as cert, i}
-						<div in:fly={{ y: 20, duration: 400, delay: 700 + i * 100 }}>
-							<Card>
-								<div class="flex flex-col h-full">
-									<div class="flex items-start justify-between mb-3">
-										<h4 class="text-lg font-semibold text-text-primary leading-tight">{cert.name}</h4>
-									</div>
-									<p class="text-accent font-medium text-sm mb-2">{cert.issuer}</p>
-									<p class="text-text-secondary text-xs mb-4">Issued {cert.year}</p>
-									<div class="flex flex-wrap gap-2 mt-auto">
-										{#each cert.skills.slice(0, 3) as skill}
-											<Badge size="sm" variant="outline">{skill}</Badge>
-										{/each}
-										{#if cert.skills.length > 3}
-											<Badge size="sm" variant="outline">+{cert.skills.length - 3}</Badge>
-										{/if}
-									</div>
-								</div>
-							</Card>
-						</div>
-					{/each}
-				</div>
-			</div>
-		{/if}
-
-		<!-- Resume Download -->
-		{#if mounted}
-			<div class="text-center" in:fly={{ y: 30, duration: 600, delay: 800 }}>
-				<Card gradient>
-					<div class="flex flex-col sm:flex-row items-center justify-center gap-6 py-4">
-						<div class="flex items-center gap-3 text-text-primary">
-							<FileText size={24} class="text-accent" />
-							<span class="text-lg font-medium">Want the full picture?</span>
-						</div>
-						<a
-							href="/Harshil_HK_CV.pdf"
-							download="Harshil_HK_CV.pdf"
-							class="inline-flex items-center gap-2 px-6 py-3 bg-accent text-white rounded-lg font-medium hover:bg-accent-glow transition-colors"
-						>
-							Download Resume
-						</a>
-					</div>
-				</Card>
-			</div>
-		{/if}
+		<div class="cv" use:reveal>
+			<a class="btn btn-primary" href={profile.cv} download="Harshil_HK_CV.pdf">
+				<Download size={16} /> Download CV
+			</a>
+		</div>
 	</div>
-</section>
+
+	<section class="section">
+		<div class="shell">
+			<SectionHead index="02" label="Recognition">
+				Tested under <em class="accent">pressure.</em>
+			</SectionHead>
+			<Recognition />
+		</div>
+	</section>
+
+	<section class="section tight">
+		<div class="shell">
+			<SectionHead index="03" label="Education">
+				The <em class="accent">foundation.</em>
+			</SectionHead>
+
+			<div class="row" use:reveal>
+				<p class="eyebrow">{education.period}</p>
+				<div>
+					<h3>{education.degree}</h3>
+					<p class="where">{education.school} <span>· {education.location}</span></p>
+					<p class="detail">{education.detail}</p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="section tight">
+		<div class="shell">
+			<SectionHead index="04" label="Certifications">
+				Still <em class="accent">learning.</em>
+			</SectionHead>
+
+			<ul class="certs">
+				{#each certifications as cert, i}
+					<li use:reveal={i * 60}>
+						<p class="eyebrow">{cert.year}</p>
+						<div>
+							<h3>{cert.name}</h3>
+							<p class="where">{cert.issuer}</p>
+						</div>
+						<p class="skills">
+							{#each cert.skills.slice(0, 3) as skill}
+								<span class="chip">{skill}</span>
+							{/each}
+						</p>
+					</li>
+				{/each}
+			</ul>
+		</div>
+	</section>
+</div>
+
+<ContactCTA />
+
+<style>
+	.page {
+		padding-bottom: 0;
+	}
+
+	.roles {
+		margin-top: var(--section-pad);
+	}
+
+	.cv {
+		margin-top: 2.5rem;
+	}
+
+	.tight {
+		padding-top: 0;
+	}
+
+	.row,
+	.certs li {
+		display: grid;
+		grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+		gap: 0.75rem 2rem;
+		padding-block: 1.6rem;
+		border-top: 1px solid var(--line);
+	}
+
+	.row,
+	.certs li:last-child {
+		border-bottom: 1px solid var(--line);
+	}
+
+	.certs li {
+		grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto;
+		align-items: center;
+	}
+
+	.eyebrow {
+		padding-top: 0.35rem;
+	}
+
+	h3 {
+		font-size: clamp(1.15rem, 1.9vw, 1.45rem);
+		line-height: 1.2;
+		letter-spacing: -0.025em;
+		font-weight: 500;
+	}
+
+	.where {
+		margin-top: 0.35rem;
+		color: var(--gold);
+	}
+
+	.where span {
+		color: var(--faint);
+	}
+
+	.detail {
+		margin-top: 0.5rem;
+		color: var(--muted);
+	}
+
+	.skills {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 0.4rem;
+		max-width: 24rem;
+	}
+
+	@media (max-width: 860px) {
+		.row,
+		.certs li {
+			grid-template-columns: 1fr;
+		}
+
+		.skills {
+			justify-content: flex-start;
+		}
+
+		.eyebrow {
+			padding-top: 0;
+		}
+	}
+</style>

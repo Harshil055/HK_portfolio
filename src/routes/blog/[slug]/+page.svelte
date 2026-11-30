@@ -1,172 +1,146 @@
 <script>
 	import { page } from '$app/stores';
-	import { onMount } from 'svelte';
-	import { fly } from 'svelte/transition';
+	import { ArrowLeft, ArrowUpRight, Check, Link } from 'lucide-svelte';
 	import { posts } from '$lib/data';
-	import { Badge, Button } from '$lib/components/ui';
-	import { Calendar, Clock, ArrowLeft, Share2, Twitter, Linkedin, Link } from 'lucide-svelte';
 	import { copyToClipboard } from '$lib/utils';
 
-	let mounted = false;
 	let copied = false;
 
-	$: slug = $page.params.slug;
-	$: post = posts.find((p) => p.slug === slug);
+	$: post = posts.find((p) => p.slug === $page.params.slug);
 
-	async function shareTwitter() {
-		const url = encodeURIComponent(window.location.href);
-		const text = encodeURIComponent(post.title);
-		window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank');
-	}
-
-	async function shareLinkedIn() {
-		const url = encodeURIComponent(window.location.href);
-		window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, '_blank');
-	}
+	// Minimal markdown: headings, list items and paragraphs. Rendered as text, never as HTML.
+	$: blocks = (post?.content ?? '')
+		.split('\n')
+		.map((line) => line.trim())
+		.filter(Boolean)
+		.filter((line) => !line.startsWith('# '))
+		.map((line) => {
+			if (line.startsWith('## ')) return { type: 'h2', text: line.slice(3) };
+			if (line.startsWith('- ')) return { type: 'li', text: line.slice(2) };
+			return { type: 'p', text: line };
+		});
 
 	async function copyLink() {
 		await copyToClipboard(window.location.href);
 		copied = true;
-		setTimeout(() => copied = false, 2000);
+		setTimeout(() => (copied = false), 2000);
 	}
-
-	onMount(() => {
-		mounted = true;
-	});
 </script>
 
 <svelte:head>
 	{#if post}
-		<title>{post.title} - HK Portfolio</title>
+		<title>{post.title} — Harshil HK</title>
 		<meta name="description" content={post.excerpt} />
+	{:else}
+		<title>Article not found — Harshil HK</title>
 	{/if}
 </svelte:head>
 
-<section class="page-padding">
-	<div class="section-container max-w-4xl">
-		{#if post && mounted}
-			<!-- Back button -->
-			<div in:fly={{ y: 20, duration: 400, delay: 100 }}>
-				<a
-					href="/blog"
-					class="inline-flex items-center gap-2 text-text-secondary hover:text-accent transition-colors mb-8"
-				>
-					<ArrowLeft size={18} />
-					Back to Blog
-				</a>
-			</div>
+<div class="page">
+	<div class="shell narrow">
+		<a class="back link" href="/blog"><ArrowLeft size={16} /> All writing</a>
 
-			<!-- Article Header -->
-			<header class="mb-8" in:fly={{ y: 20, duration: 400, delay: 200 }}>
-				<Badge variant="accent" class="mb-4">{post.category}</Badge>
+		{#if post}
+			<article>
+				<header>
+					<p class="eyebrow">{post.category} · {post.date} · {post.readTime}</p>
+					<h1>{post.title}</h1>
+					<p class="lead">{post.excerpt}</p>
+				</header>
 
-				<h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-text-primary mb-4">
-					{post.title}
-				</h1>
-
-				<p class="text-text-secondary text-lg mb-6">{post.excerpt}</p>
-
-				<div class="flex flex-wrap items-center gap-4 text-sm text-text-secondary">
-					<span class="flex items-center gap-1">
-						<Calendar size={16} />
-						{post.date}
-					</span>
-					<span class="flex items-center gap-1">
-						<Clock size={16} />
-						{post.readTime}
-					</span>
-					<span>By {post.author}</span>
-				</div>
-			</header>
-
-			<!-- Featured Image -->
-			{#if post.image}
-				<div
-					class="relative aspect-video rounded-xl overflow-hidden mb-12 glass-card"
-					in:fly={{ y: 20, duration: 400, delay: 300 }}
-				>
-					<div class="w-full h-full bg-gradient-to-br from-accent/20 to-purple-500/20 flex items-center justify-center">
-						<span class="text-text-secondary">Featured Image</span>
-					</div>
-				</div>
-			{/if}
-
-			<!-- Article Content -->
-			<article
-				class="prose prose-invert prose-lg max-w-none mb-12"
-				in:fly={{ y: 20, duration: 400, delay: 400 }}
-			>
-				<div class="text-text-secondary space-y-6">
-					{@html post.content.split('\n').filter(p => p.trim()).map(p => {
-						if (p.startsWith('# ')) {
-							return `<h1 class="text-3xl font-bold text-text-primary mt-8 mb-4">${p.slice(2)}</h1>`;
-						} else if (p.startsWith('## ')) {
-							return `<h2 class="text-2xl font-semibold text-text-primary mt-6 mb-3">${p.slice(3)}</h2>`;
-						} else if (p.startsWith('- ')) {
-							return `<li class="ml-4">${p.slice(2)}</li>`;
-						} else if (p.startsWith('**') && p.endsWith('**')) {
-							return `<p class="font-semibold text-text-primary">${p.slice(2, -2)}</p>`;
-						}
-						return `<p>${p}</p>`;
-					}).join('')}
-				</div>
-			</article>
-
-			<!-- Share Section -->
-			<div
-				class="glass-card p-6 flex flex-col sm:flex-row items-center justify-between gap-4"
-				in:fly={{ y: 20, duration: 400, delay: 500 }}
-			>
-				<div class="flex items-center gap-2 text-text-secondary">
-					<Share2 size={18} />
-					<span>Share this article</span>
+				<div class="content">
+					{#each blocks as block}
+						{#if block.type === 'h2'}
+							<h2>{block.text}</h2>
+						{:else if block.type === 'li'}
+							<p class="item">{block.text}</p>
+						{:else}
+							<p>{block.text}</p>
+						{/if}
+					{/each}
 				</div>
 
-				<div class="flex items-center gap-3">
-					<button
-						on:click={shareTwitter}
-						class="p-2 bg-surface border border-border rounded-lg text-text-secondary hover:text-accent hover:border-accent transition-colors"
-						aria-label="Share on Twitter"
-					>
-						<Twitter size={18} />
-					</button>
-					<button
-						on:click={shareLinkedIn}
-						class="p-2 bg-surface border border-border rounded-lg text-text-secondary hover:text-accent hover:border-accent transition-colors"
-						aria-label="Share on LinkedIn"
-					>
-						<Linkedin size={18} />
-					</button>
-					<button
-						on:click={copyLink}
-						class="p-2 bg-surface border border-border rounded-lg transition-colors
-							{copied ? 'text-green-500 border-green-500' : 'text-text-secondary hover:text-accent hover:border-accent'}"
-						aria-label="Copy link"
-					>
-						<Link size={18} />
-					</button>
-					{#if copied}
-						<span class="text-green-500 text-sm">Copied!</span>
+				<footer>
+					{#if post.externalUrl}
+						<a class="btn btn-primary" href={post.externalUrl} target="_blank" rel="noopener noreferrer">
+							Read the full article <ArrowUpRight size={17} />
+						</a>
 					{/if}
-				</div>
-			</div>
-
-			<!-- Navigation -->
-			<div class="mt-12 text-center">
-				<Button href="/blog" variant="secondary">
-					<ArrowLeft size={16} />
-					Back to all articles
-				</Button>
-			</div>
-		{:else if mounted}
-			<div class="text-center py-16">
-				<h1 class="text-2xl font-bold text-text-primary mb-4">Article not found</h1>
-				<p class="text-text-secondary mb-8">The article you're looking for doesn't exist.</p>
-				<Button href="/blog" variant="primary">
-					<ArrowLeft size={16} />
-					Back to Blog
-				</Button>
-			</div>
+					<button class="btn btn-ghost" type="button" on:click={copyLink}>
+						{#if copied}
+							<Check size={16} /> Link copied
+						{:else}
+							<Link size={16} /> Copy link
+						{/if}
+					</button>
+				</footer>
+			</article>
+		{:else}
+			<h1>Article not found</h1>
+			<p class="lead">That article doesn't exist, or it has moved.</p>
 		{/if}
 	</div>
-</section>
+</div>
+
+<style>
+	.narrow {
+		max-width: 780px;
+	}
+
+	.back {
+		margin-bottom: 3rem;
+		font-size: 0.93rem;
+		color: var(--muted);
+	}
+
+	.eyebrow {
+		margin-bottom: 1.5rem;
+		color: var(--ember);
+	}
+
+	h1 {
+		font-size: clamp(2.2rem, 6vw, 4rem);
+		line-height: 1.02;
+		letter-spacing: -0.04em;
+		font-weight: 500;
+	}
+
+	.lead {
+		margin-top: 1.5rem;
+		font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+		line-height: 1.55;
+		color: var(--muted);
+	}
+
+	.content {
+		display: grid;
+		gap: 1.1rem;
+		margin-top: 3rem;
+		padding-top: 2.5rem;
+		border-top: 1px solid var(--line);
+		font-size: 1.05rem;
+		line-height: 1.75;
+		color: var(--muted);
+	}
+
+	.content h2 {
+		margin-top: 1.25rem;
+		font-size: 1.5rem;
+		line-height: 1.2;
+		letter-spacing: -0.025em;
+		font-weight: 500;
+		color: var(--fg);
+	}
+
+	.item {
+		padding-left: 1.25rem;
+		border-left: 1px solid var(--ember);
+	}
+
+	footer {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.8rem;
+		margin-top: 3rem;
+	}
+</style>

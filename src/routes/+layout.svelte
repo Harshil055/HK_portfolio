@@ -1,5 +1,6 @@
 <script>
 	import '../app.css';
+	import Backdrop from '$lib/components/layout/Backdrop.svelte';
 	import Navbar from '$lib/components/layout/Navbar.svelte';
 	import Footer from '$lib/components/layout/Footer.svelte';
 	import { page } from '$app/stores';
@@ -8,11 +9,14 @@
 	$: key = $page.url.pathname;
 </script>
 
-<div class="min-h-screen flex flex-col">
+<Backdrop home={key === '/'} />
+<div class="grain" aria-hidden="true"></div>
+
+<div class="relative z-10 min-h-screen flex flex-col">
 	<Navbar />
 
 	{#key key}
-		<main class="flex-1" in:fade={{ duration: 200, delay: 100 }} out:fade={{ duration: 100 }}>
+		<main class="flex-1" in:fade={{ duration: 350, delay: 60 }}>
 			<slot />
 		</main>
 	{/key}

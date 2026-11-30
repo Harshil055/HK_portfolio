@@ -1,11 +1,13 @@
 <script>
-	import { Github, Linkedin, BookOpen, Mail, ArrowUp } from 'lucide-svelte';
+	import { ArrowUp } from 'lucide-svelte';
+	import { profile } from '$lib/data';
 
-	const socialLinks = [
-		{ icon: Github, href: 'https://github.com/harshilhk', label: 'GitHub' },
-		{ icon: Linkedin, href: 'https://www.linkedin.com/in/harshil-hk-36b93b25b/', label: 'LinkedIn' },
-		{ icon: BookOpen, href: 'https://harshilhk.hashnode.dev/', label: 'Blog' },
-		{ icon: Mail, href: 'mailto:harshilhk@example.com', label: 'Email' }
+	const links = [
+		{ href: '/about', label: 'About' },
+		{ href: '/experience', label: 'Experience' },
+		{ href: '/projects', label: 'Projects' },
+		{ href: '/blog', label: 'Blog' },
+		{ href: '/contact', label: 'Contact' }
 	];
 
 	function scrollToTop() {
@@ -13,47 +15,95 @@
 	}
 </script>
 
-<footer class="border-t border-border bg-surface/50">
-	<div class="section-container py-12">
-		<div class="flex flex-col md:flex-row items-center justify-between gap-6">
-			<!-- Logo & Copyright -->
-			<div class="flex flex-col items-center md:items-start gap-2">
-				<a href="/" class="text-xl font-bold gradient-text">Harshil HK</a>
-				<p class="text-text-secondary text-sm">
-					&copy; {new Date().getFullYear()} All rights reserved.
-				</p>
-			</div>
+<footer>
+	<div class="shell">
+		<div class="top">
+			<a href="/" class="mark">{profile.name}</a>
 
-			<!-- Social Links -->
-			<div class="flex items-center gap-4">
-				{#each socialLinks as { icon: Icon, href, label }}
-					<a
-						{href}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="p-2 text-text-secondary hover:text-accent transition-all duration-200 hover:scale-110"
-						aria-label={label}
-					>
-						<Icon size={20} />
+			<nav aria-label="Footer">
+				{#each links as link}
+					<a class="link" href={link.href}>{link.label}</a>
+				{/each}
+			</nav>
+
+			<nav aria-label="Social">
+				{#each profile.socials as social}
+					<a class="link" href={social.href} target="_blank" rel="noopener noreferrer">
+						{social.label}
 					</a>
 				{/each}
-			</div>
+			</nav>
+		</div>
 
-			<!-- Built with & Back to top -->
-			<div class="flex items-center gap-4">
-				<span class="text-text-secondary text-sm flex items-center gap-2">
-					Built with
-					<span class="text-accent font-medium">SvelteKit</span>
-				</span>
-				<button
-					on:click={scrollToTop}
-					class="p-2 rounded-full bg-surface border border-border text-text-secondary
-						hover:text-accent hover:border-accent transition-all duration-200 hover:-translate-y-1"
-					aria-label="Back to top"
-				>
-					<ArrowUp size={18} />
-				</button>
-			</div>
+		<div class="bottom">
+			<p>&copy; {new Date().getFullYear()} {profile.name} · {profile.location}</p>
+			<button type="button" on:click={scrollToTop}>Back to top <ArrowUp size={14} /></button>
 		</div>
 	</div>
 </footer>
+
+<style>
+	footer {
+		border-top: 1px solid var(--line);
+		background: rgba(9, 9, 11, 0.72);
+		backdrop-filter: blur(10px);
+	}
+
+	.top {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		gap: 2rem clamp(2rem, 6vw, 5rem);
+		padding-block: clamp(2.5rem, 5vw, 4rem);
+	}
+
+	.mark {
+		font-size: clamp(1.5rem, 3vw, 2.25rem);
+		font-weight: 500;
+		letter-spacing: -0.04em;
+	}
+
+	nav {
+		display: grid;
+		gap: 0.6rem;
+		justify-items: start;
+		align-content: start;
+		font-size: 0.95rem;
+	}
+
+	nav .link {
+		color: var(--muted);
+	}
+
+	.bottom {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-block: 1.5rem;
+		border-top: 1px solid var(--line);
+		font-size: 0.82rem;
+		color: var(--faint);
+	}
+
+	button {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		color: var(--muted);
+		transition: color 0.3s;
+	}
+
+	button:hover {
+		color: var(--fg);
+	}
+
+	@media (max-width: 720px) {
+		.top {
+			grid-template-columns: 1fr 1fr;
+		}
+
+		.mark {
+			grid-column: 1 / -1;
+		}
+	}
+</style>

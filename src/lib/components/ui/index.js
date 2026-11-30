@@ -1,7 +1,4 @@
-export { default as Button } from './Button.svelte';
-export { default as Card } from './Card.svelte';
-export { default as Badge } from './Badge.svelte';
-export { default as SectionHeader } from './SectionHeader.svelte';
-export { default as Timeline } from './Timeline.svelte';
-export { default as ProjectCard } from './ProjectCard.svelte';
-export { default as BlogCard } from './BlogCard.svelte';
+export { default as SectionHead } from './SectionHead.svelte';
+export { default as PageHead } from './PageHead.svelte';
+export { default as WorkCard } from './WorkCard.svelte';
+export { default as SocialIcon } from './SocialIcon.svelte';
